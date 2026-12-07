@@ -1,0 +1,66 @@
+{
+  "OracleConnectionName": "Oracle",
+  "LogDirectory": "logs",
+  "TempDirectory": "temp",
+  "BatchSize": 500,
+  "CommandTimeoutSeconds": 1800,
+  "UploadTimeoutMinutes": 30,
+  "MaxRetries": 4,
+  "RetryDelaySeconds": 3,
+  "VerifyAfterUpload": true,
+  "SkipIfObjectExistsWithSameSize": true,
+  "DeleteTempFiles": true,
+  "StopOnRowFailure": false,
+  "OnlyProcessWhere": "NVL(a.ISMIGRATED, 'N') <> 'Y'",
+  "Tables": [
+    {
+      "Name": "PENSION_HISTORY_DATA",
+      "SelectSql": "SELECT a.ROWUNIQUE, a.EMPCODE, NVL(A.REVISEFLAG, 'R0') AS CASEID, a.KEY_JDPPO, a.KEY_JDGPO, a.KEY_JDCOV, A.JD_PPO_BYTE, A.JD_GPO_BYTE, a.JD_COVRING_BYTE, a.ISMIGRATED FROM PENSION_HISTORY_DATA a WHERE NVL(a.ISMIGRATED, 'N') <> 'Y' AND (JD_PPO_BYTE IS NOT NULL OR JD_GPO_BYTE IS NOT NULL OR JD_COVRING_BYTE IS NOT NULL)",
+      "RowIdColumn": "ROWUNIQUE",
+      "StatusColumn": "ISMIGRATED",
+      "StatusSuccessValue": "Y",
+      "StatusSql": "UPDATE PENSION_HISTORY_DATA SET ISMIGRATED = :status WHERE ROWUNIQUE = :rowunique",
+      "Bucket": "PENSION-PROD-DOCUMENTS",
+      "ObjectPrefix": "",
+      "Mappings": [
+        {
+          "BlobColumn": "JD_PPO_BYTE",
+          "KeyColumn": "KEY_JDPPO",
+          "ContentType": "application/pdf",
+          "ApplicationCode": "PENSION",
+          "DocumentType": "JD_PPO",
+          "CaseId": "$CASEID",
+          "PpoNo": "$KEY_JDPPO",
+          "OriginalFileName": "{KEY}.pdf",
+          "CreatedBy": "MIGRATION_CONSOLE",
+          "EmployeeCode": "$EMPCODE"
+        },
+        {
+          "BlobColumn": "JD_GPO_BYTE",
+          "KeyColumn": "KEY_JDGPO",
+          "ContentType": "application/pdf",
+          "ApplicationCode": "PENSION",
+          "DocumentType": "JD_GPO",
+          "CaseId": "$CASEID",
+          "PpoNo": "$KEY_JDPPO",
+          "OriginalFileName": "{KEY}.pdf",
+          "CreatedBy": "MIGRATION_CONSOLE",
+          "EmployeeCode": "$EMPCODE"
+        },
+        {
+          "BlobColumn": "JD_COVRING_BYTE",
+          "KeyColumn": "KEY_JDCOV",
+          "ContentType": "application/pdf",
+          "ApplicationCode": "PENSION",
+          "DocumentType": "JD_COVERING",
+          "CaseId": "$CASEID",
+          "PpoNo": "$KEY_JDPPO",
+          "OriginalFileName": "{KEY}.pdf",
+          "CreatedBy": "MIGRATION_CONSOLE",
+          "EmployeeCode": "$EMPCODE"
+        }
+      ],
+      "StatusFailureValue": "N"
+    }
+  ]
+}
